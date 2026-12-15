@@ -9,64 +9,38 @@ function object(root:T.Object3D,g:T.BufferGeometry,m:T.Material,x=0,y=0,z=0){
 const block=(root:T.Object3D,w:number,h:number,d:number,r:number,m:T.Material,x=0,y=0,z=0)=>object(root,new RoundedBoxGeometry(w,h,d,3,r),m,x,y,z);
 export const selection={film:0,pass:0,filmPos:0,passPos:0};
 const deg=T.MathUtils.degToRad;
-// Layered cumulus banks. Each lit puff occupies a different depth in the scene.
+const glow=(c:number,opacity:number)=>new T.LineBasicMaterial({color:c,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending});
+const v=(x:number,y:number,z=0)=>new T.Vector3(x,y,z);
+function trace(parent:T.Object3D,points:T.Vector3[],m:T.Material){
+ const line=new T.Line(new T.BufferGeometry().setFromPoints(points),m);
+ parent.add(line);return line
+}
 export function light():Model{
- const root=new T.Group();
- let seed=90711;
- const random=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296);
- const noise=new Uint8Array(128*128);
- for(let i=0;i<noise.length;i++)noise[i]=Math.floor(random()*256);
- const tex=new T.DataTexture(noise,128,128,T.RedFormat);
- tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true;
- const form=new T.PlaneGeometry(1,1);
- const banks:T.Group[]=[];
- const cloud=new T.ShaderMaterial({
-   uniforms:{noiseField:{value:tex},clock:{value:0}},transparent:true,depthWrite:false,
-   vertexShader:`varying vec2 q;
-   varying vec3 origin;
-   void main(){q=uv*2.-1.;origin=modelMatrix[3].xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-   fragmentShader:`uniform sampler2D noiseField;uniform float clock;
-   varying vec2 q;varying vec3 origin;
-   float fbm(vec2 u){
-     float n=0.,weight=.54;
-     for(int i=0;i<6;i++){
-       n+=weight*texture2D(noiseField,u).r;
-       u=mat2(1.67,1.21,-1.21,1.67)*u;
-       weight*=.54;
-     }return n;
-   }
-   void main(){
-    float d=length(q); if(d>.99)discard;
-    vec2 p=q*.031+origin.xy*.18+origin.z*.15+vec2(clock*.00065,0.);
-    float f=fbm(p);
-    float body=(1.-smoothstep(.51,.94,d+.51*(f-.53)))*(1.-smoothstep(.84,1.,d));
-    float shade=clamp(.64+.43*q.y+.29*q.x+.68*(.54-f)+.3*origin.y,0.,1.);
-    vec3 c=mix(vec3(.52,.71,.77),vec3(1.,.992,.94),shade);
-    gl_FragColor=vec4(c,body*(.34+.3*shade));
-   }`
- });
- for(let j=0;j<5;j++){
-   const bank=new T.Group();banks.push(bank);root.add(bank);
-   for(let i=0;i<(j<2?42:24);i++){
-    const u=random()*2-1,lift=Math.max(0,1-u*u);
-    let r=(.17+random()*.32+lift*.26);
-    const puff=object(bank,form,cloud,u*1.21,(random()-.36)*lift*.33-.08*Math.abs(u),random()*.8);
-    puff.scale.set(r*1.65,r*(.58+random()*.53),1)
-   }
+ const root=new T.Group(),silk=new T.Group();root.add(silk);
+ // Fine filaments of copper light move around the edge of the portrait.
+ for(let j=0;j<32;j++){
+  const t=j/31;
+  let c=new T.CatmullRomCurve3([v(-6,1.35-2*t,-.8),v(-3.4,-1.54+.38*t,.42),v(-1.42,-2.15+.3*t,-.53),v(1.04,-2.05-.18*t,-1.48),v(2.65,-1.84-.16*t,-.02),v(4.95,1.2-1.8*t,.5),v(5.6,2.8-t,1.3)]);
+  trace(silk,c.getPoints(120),glow(j%5===1?0xffbc72:0xef5214,j%13===0?.265:.035));
  }
- return {root,span:5,width:0,move(t,x,y,s){
-   const mobile=innerWidth<=740,k=Math.min(2.25,innerWidth/Math.max(1,document.getElementById('top')!.offsetHeight));
-   const data=[[-.64,-.3,.84,-.5],[.62,-.39,.72,-.6],[-2.47,-.89,.57,-1.4],[2.42,-.65,.68,-1.12],[.19,-.8,.89,-2.1]];
-   cloud.uniforms.clock.value=t;
-   banks.forEach((b,i)=>{
-    const [cx,cy,scale,z]=data[i];
-    b.position.set(k*cx*(mobile?2.42:1)+Math.sin(t*.062+i)*.13+x*.081*(i+1),cy+(mobile?(i<2?.25:.75):0)+y*.035+s*.32,z);
-    b.scale.set(k*.58*scale,scale*(mobile?.68:1),1)
-   });
-   root.rotation.y=x*.047;root.rotation.x=y*.054;
+ let seed=49291;const rand=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296);
+ let positions=[];
+ for(let i=0;i<142;i++){
+  const x=10*rand()-5,y=rand()*4.8-2.4;
+  if(y>-1.52&&x>-.2)continue;
+  positions.push(x,y,rand()*2-.5)
+ }
+ const dust=new T.BufferGeometry();dust.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ let points=new T.Points(dust,new T.PointsMaterial({color:0xffae72,size:.037,opacity:.31,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+ root.add(points);
+ return {root,span:4.8,width:0,move(t,x,y,s){
+   const portrait=innerWidth<=740;
+   silk.scale.set(portrait?.34:innerWidth/innerHeight*.6,portrait?.82:1,1);
+   silk.rotation.set(.068*Math.sin(t*.47)+y*.115+s*.32,.09*Math.cos(t*.25)+x*.08,-.04+.04*Math.sin(t*.48));
+   silk.position.y=portrait?-.17:-.18;
+   points.rotation.z=t*.012;points.position.set(x*.075,.16*Math.sin(t*.35)-s*.16,0)
  }};
 }
-
 function printMaterial(map:T.Texture){
  map.colorSpace=T.SRGBColorSpace;
  return new T.MeshBasicMaterial({map})
