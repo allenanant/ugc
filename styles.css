@@ -258,7 +258,7 @@ body:has(dialog[open]) #optics{pointer-events:none}
 .hero{position:relative;overflow:hidden;height:clamp(696px,100svh,84vw);container-type:size;background:radial-gradient(ellipse 67% 49% at 58% 47%,#76beca4f,transparent 90%),linear-gradient(180deg,#075f74 0%,#007f94 23%,#60b3be 49%,#aad6da 68%,#f5f5f0 94%);color:#101d20}
 .hero .scene{inset:0;position:absolute;cursor:default;touch-action:auto}
 .masthead{position:absolute;top:13%;z-index:3;font-weight:600;line-height:.86;left:50%;transform:translateX(-50%);pointer-events:none;text-transform:uppercase;color:#fff;font-size:min(28.8vw,45cqh);letter-spacing:-.062em;padding-right:.025em}
-.portrait{pointer-events:none;position:absolute;left:50%;top:min(28%,calc(10% + 13vw));transform:translateX(-50%);height:77%;width:auto;z-index:4;mask-image:linear-gradient(180deg,#000 0%,#000 68%,#000d 75%,transparent 88%),linear-gradient(90deg,transparent,#000 7%,#000 90%,transparent);mask-composite:intersect;user-select:none}
+.portrait{pointer-events:none;position:absolute;left:50%;top:min(28%,calc(10% + 13vw));transform:translateX(-50%);height:min(77%,50vw);width:auto;z-index:4;mask-image:linear-gradient(180deg,#000 0%,#000 68%,#000d 75%,transparent 88%),radial-gradient(ellipse 55% 63% at 50% 36%,#000 69%,#000b 79%,transparent 98%);mask-composite:intersect;user-select:none}
 .hero-grid{position:absolute;bottom:18%;left:0;right:0;display:flex;justify-content:space-between;align-items:end;z-index:5;pointer-events:none}
 .intro,.hero .actions{width:min(24.5vw,365px)}
 .intro .eyebrow{font-size:10px;letter-spacing:.115em;color:#193439}
@@ -275,7 +275,7 @@ body:has(dialog[open]) #optics{pointer-events:none}
 .hero-foot .place span{color:#ba4722}
 @media(min-width:1600px){
  .hero{height:clamp(850px,100svh,72vw)}
- .hero .portrait{height:79%;top:26%}
+ .hero .portrait{height:min(79%,51vw);top:26%}
 }
 @media(min-width:741px) and (max-width:1240px){
  .hero{height:clamp(680px,100svh,75vw)}
@@ -295,7 +295,7 @@ body:has(dialog[open]) #optics{pointer-events:none}
  .nav-end{gap:13px}
  .hero{height:clamp(725px,100svh,1150px);background:linear-gradient(#075f74,#10899c 24%,#87c8d1 43%,#e1eeee 67%,#f5f5f0 79%)}
  .masthead{top:13%;font-size:29.9vw}
- .hero .portrait{top:calc(11% + 13.2vw);height:calc(65% - 10vw);max-width:106vw;object-fit:contain;object-position:top;mask-image:linear-gradient(#000 68%,transparent 88%),linear-gradient(90deg,transparent,#000 7%,#000 90%,transparent)}
+ .hero .portrait{top:calc(11% + 13.2vw);height:calc(65% - 10vw);max-width:106vw;object-fit:contain;object-position:top;mask-image:linear-gradient(#000 68%,transparent 88%),radial-gradient(ellipse 55% 63% at 50% 36%,#000 69%,#000b 79%,transparent 98%)}
  .hero-grid{bottom:10%;flex-direction:column;align-items:center;gap:21px}
  .hero .actions,.hero .intro{margin:0;width:100%;justify-content:center;text-align:center}
  .intro .eyebrow{justify-content:center;font-size:9px;letter-spacing:.09em}
@@ -311,3 +311,5 @@ body:has(dialog[open]) #optics{pointer-events:none}
  .hero .actions{gap:13px}.hero .primary{font-size:12px;padding:0 14px}
 }
 @media(min-width:500px) and (max-width:740px){.hero{min-height:max(860px,142vw)}.hero-grid{bottom:9%}}
+
+@media(max-width:440px) and (max-aspect-ratio: 46/100){.hero .portrait{mask-image:linear-gradient(#000 68%,transparent 88%)}}
