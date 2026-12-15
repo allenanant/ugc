@@ -1,8 +1,9 @@
 {
-  "name":"allen-ugc-portfolio",
-  "private":true,
-  "version":"2.0.0",
-  "scripts":{"build":"node build.cjs"},
-  "dependencies":{"three":"0.180.0"},
-  "devDependencies":{"esbuild":"0.25.10"}
+  "name": "allen-ugc-portfolio",
+  "private": true,
+  "version": "3.0.0",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs"
+  }
 }
