@@ -60,7 +60,7 @@ export function light():Model{
    cloud.uniforms.clock.value=t;
    banks.forEach((b,i)=>{
     const [cx,cy,scale,z]=data[i];
-    b.position.set(k*cx*(mobile?1.42:1)+Math.sin(t*.062+i)*.13+x*.081*(i+1),cy+(mobile?.71:0)+y*.035+s*.32,z);
+    b.position.set(k*cx*(mobile?2.42:1)+Math.sin(t*.062+i)*.13+x*.081*(i+1),cy+(mobile?(i<2?.25:.75):0)+y*.035+s*.32,z);
     b.scale.set(k*.58*scale,scale*(mobile?.68:1),1)
    });
    root.rotation.y=x*.047;root.rotation.x=y*.054;
