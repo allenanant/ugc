@@ -121,10 +121,9 @@ p.fine{font-size:14px;max-width:64ch;opacity:.78}
 details{border-top:1px solid var(--rule);padding:24px 0}
 summary{display:flex;align-items:center;gap:20px;list-style:none;font-size:clamp(20px,2.1vw,38px);letter-spacing:-.05em}
 summary::-webkit-details-marker{display:none}
-summary strong{margin-left:auto;font:600 1.25em Display}
+.plus{margin-left:auto}
 .plus:before{content:"+"}
 [open] .plus:before{content:"−"}
-[open] summary strong{color:var(--red)}
 details p{margin:18px 0;color:#cfc7be;font-size:17px}
 .book{color:var(--red)}
 .offers .fine{border-top:1px solid var(--rule);padding-top:20px}
