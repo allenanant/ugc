@@ -41,8 +41,8 @@ window.ALLEN_REELS = [
     "igUrl": "https://www.instagram.com/reel/DeRhIIKtodB/",
     "ytId": "IIgBCcYnK_4",
     "ytUrl": "https://www.youtube.com/shorts/IIgBCcYnK_4",
-    "viewsBadge": "474K IG",
-    "sortViews": 474000,
+    "viewsBadge": "500K+ IG",
+    "sortViews": 514000,
     "ytViews": 318
   },
   {

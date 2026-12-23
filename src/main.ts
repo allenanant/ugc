@@ -25,7 +25,7 @@ interface Film{day:number;title:string;cover:string;ytId:string;ytUrl:string;igU
 declare global{interface Window{ALLEN_REELS:Film[]}}
 const films=window.ALLEN_REELS;
 const picks=[
- [3,'Claude vs ChatGPT','I gave both tools the same footage and compared their edits, side by side.','474K'],
+ [3,'Claude vs ChatGPT','I gave both tools the same footage and compared their edits, side by side.','500K+'],
  [57,'From photo to SVG','I turned an image into a vector file, then tried to edit the individual layers.','41K'],
  [35,'Five Claude Code plugins','I showed what each free plugin adds to a project, one example at a time.','28.9K'],
  [52,'Inside Stanford’s AI course','I took viewers through a free course on AI agents and showed them where to start.','15.7K']
