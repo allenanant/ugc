@@ -1,9 +1,0 @@
-{
-  "name": "allen-ugc-portfolio",
-  "private": true,
-  "version": "3.0.0",
-  "scripts": {
-    "build": "node build.cjs",
-    "test": "node build.cjs"
-  }
-}
