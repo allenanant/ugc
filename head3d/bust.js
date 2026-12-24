@@ -6,7 +6,7 @@ export async function createBust({THREE, GLTFLoader, renderer, base = './', mana
   const A = parts(THREE), J = await (await fetch(base + 'views.json')).json(), G = await new GLTFLoader(manager).loadAsync(base + 'allen.glb')
   const tl = new THREE.TextureLoader(manager), object = new THREE.Group(), N = {}; object.add(G.scene); G.scene.traverse(o => {if (o.name) N[o.name] = o})
   const {Head, Body, Skin, Cloth} = N, S = J.S, look = {value: 0}, rel = {value: new THREE.Matrix4()}
-  const load = v => tl.loadAsync(base + v.file).then(t => {t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t})
+  const load = v => tl.loadAsync(base + v.file).then(t => {t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t})
   const m3 = a => new THREE.Matrix3().set(...a.flat()), v3 = a => new THREE.Vector3(...a)
   const crownProjection = `
     uniform mat3 lockR[2];
@@ -113,7 +113,7 @@ return vec3(min(1.5*st.x,.9995),st.y,px.y-h);
 return smoothstep(1030.,1080.,abs(px.x-800.)+px.y)
      * (1.-smoothstep(1660.,1770.,px.y));
       }`
-    const m = new THREE.ShaderMaterial({uniforms: u, transparent: false, side: THREE.DoubleSide,
+    const m = new THREE.ShaderMaterial({uniforms: u, transparent: false, side: isHead ? THREE.FrontSide : THREE.DoubleSide,
       vertexShader: `attribute vec4 _vis0, _vis1, _fill; ${isHead ? 'attribute float _follow; uniform mat4 rel; uniform vec2 tilt; uniform float azimuth;' : ''} centroid varying vec3 vX, vC; centroid varying float vF; centroid varying vec4 v0, v1;
 ${isHead ? 'centroid varying float neckOffset, vSeam; centroid varying vec3 vB;' + A.HAIR.grow : shoulderProjection + `
   uniform mat3 lockR[2];
@@ -476,13 +476,15 @@ void main(){ vec4 c = vec4(0.); float s = 0., w, energy = 0.; vec2 uv;
   st.y = (clamp(st.y,.01,.99)+skinPair.x)*60./float(textureSize(skinFlow,0).y);
   vec2 drift = (textureLod(skinFlow,st,0.).rg*255.-128.)*.1*faceBand*fade;
   ` : ''}
-  ${s.map(i => `uv = at(${i});
-  w = (wk[${i}] + 1e-4) * (${vis(i)} + 1e-5);
+  float W[${n}]; vec2 U[${n}]; vec4 D[${n}];
+  ${s.map(i => `W[${i}] = (wk[${i}] + 1e-4) * (${vis(i)} + 1e-5); U[${i}] = at(${i}); D[${i}] = vec4(dFdx(U[${i}]),dFdy(U[${i}]));`).join('\n  ')}
+  float least = .012*${s.slice(1).reduce((a, i) => `max(${a},W[${i}])`, 'W[0]')}, sharp = exp2(${isHead ? '-.31*faceBand' : '-.24'}), wide = exp2(${isHead ? 'mix(1.65,1.03,faceBand)' : '1.4'});
+  ${s.map(i => `w = W[${i}]-least; if (w > 0.) { uv = U[${i}];
   ${isHead ? `{
       float keyDelta = ${i}.-skinPair.x;
       if (keyDelta==0. || keyDelta==1.)
         uv += drift*(keyDelta-skinPair.y)*smoothstep(.01,.09,wk[${i}])/box[${i}].zw;
-    vec4 texel = texture2D(t${i},uv,-.31*faceBand);
+    vec4 texel = textureGrad(t${i},uv,D[${i}].xy*sharp,D[${i}].zw*sharp);
     ${i===4 ? `// The deglared plate retains the edge of the softbox above
     vec2 glint = (uv*box[4].zw+box[4].xy)*(1600./3125.)-vec2(798.,549.);
     glint.y += .44*glint.x;
@@ -499,9 +501,9 @@ void main(){ vec4 c = vec4(0.); float s = 0., w, energy = 0.; vec2 uv;
       texel.rgb = mix(texel.rgb,patchColor.rgb,patchColor.a);
     }
     c += w * texel;
-  }` : `c += w * texture2D(t${i}, uv, -.24);`}
-  base += w * dot(Y, texture2D(t${i}, uv, ${isHead ? 'mix(1.65,1.03,faceBand)' : '1.4'}).rgb);
-  energy += w*w; s += w;`).join('\n          ')}
+  }` : `c += w * textureGrad(t${i},uv,D[${i}].xy*sharp,D[${i}].zw*sharp);`}
+  base += w * dot(Y, textureGrad(t${i},uv,D[${i}].xy*wide,D[${i}].zw*wide).rgb);
+  energy += w*w; s += w; }`).join('\n          ')}
   float blend = clamp(2. * (1. - energy / max(s*s, 1e-14)), 0., 1.);
   float luma = dot(c.rgb,Y);
   float detail = (luma - base) / max(.5 * (luma + base) + .0007*s, 1e-9);

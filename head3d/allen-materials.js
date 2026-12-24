@@ -688,7 +688,7 @@ function dressHair(pts,scalp){
   if(mask) for(const key of ['fringe','tilt','K','lockR','lockT','lockTile','lockMix','tracking','lockPair']) m.uniforms[key]=scalp.uniforms[key];
   if(jawMask) for(const key of ['jaw','tilt','K','lockR','lockT','lockTile','lockMix']) m.uniforms[key]=scalp.uniforms[key];
   const o=new THREE.Mesh(G,m); o.name=pts.name; o.frustumCulled=false; o.renderOrder=5; const inv=new THREE.Matrix4();
-  o.onBeforeRender=(r,s,c)=>{ r.getDrawingBufferSize(m.uniforms.res.value); inv.copy(o.matrixWorld).invert(); m.uniforms.cam.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(inv); m.uniformsNeedUpdate=true; };
+  o.onBeforeRender=(r,s,c)=>{ const t=r.getRenderTarget(); t ? m.uniforms.res.value.set(t.viewport.z,t.viewport.w) : r.getDrawingBufferSize(m.uniforms.res.value); inv.copy(o.matrixWorld).invert(); m.uniforms.cam.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(inv); m.uniformsNeedUpdate=true; };
   const P=pts.parent; o.position.copy(pts.position); o.quaternion.copy(pts.quaternion); o.scale.copy(pts.scale); P.add(o); P.remove(pts); return o;
 }
 function lookAtVisitor(head,eyes,amount=.85,max=.24){ for(const m of eyes) m.userData.gaze.set(THREE.MathUtils.clamp(-head.rotation.y*amount,-max,max),THREE.MathUtils.clamp(-head.rotation.x*amount,-max,max)); }
